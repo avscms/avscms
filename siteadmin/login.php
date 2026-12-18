@@ -13,8 +13,6 @@ function admin_users_table_exists()
     return ($rs && $conn->Affected_Rows() > 0);
 }
 
-$legacy_admin_name = isset($config['admin_name']) ? $config['admin_name'] : '';
-$legacy_admin_pass = isset($config['admin_pass']) ? $config['admin_pass'] : '';
 
 $username = '';
 $password = '';
@@ -33,13 +31,6 @@ if (isset($_SESSION['AUID']) && intval($_SESSION['AUID']) > 0 && admin_users_tab
     }
 }
 
-if ((isset($_SESSION['AUID']) && $_SESSION['AUID'] == $legacy_admin_name) && isset($_SESSION['APASSWORD']) && $_SESSION['APASSWORD'] == $legacy_admin_pass) {
-    $_SESSION['AUID']       = $legacy_admin_name;
-    $_SESSION['AUSERNAME']  = $legacy_admin_name;
-    $_SESSION['AROLE']      = 'superadmin';
-    $_SESSION['APASSWORD']  = $legacy_admin_pass;
-    VRedirect::go($config['BASE_URL']. '/siteadmin/index.php');
-}
 
 
 if ( isset($_POST['submit_login']) ) {
@@ -63,18 +54,6 @@ if ( isset($_POST['submit_login']) ) {
                     $valid = password_verify($password, $hash);
                 }
 
-                $looks_like_bcrypt = (bool) preg_match('/^\$2[ayb]\$[0-9]{2}\$/', substr($hash, 0, 7));
-                if (!$valid && !$looks_like_bcrypt && $password === $hash) {
-                    $valid = true;
-                    AdminLog::write('Legacy password fallback login #' .intval($rs->fields['id']), 'auth', 'Account used plaintext legacy password fallback and was re-hashed');
-                    if (function_exists('password_hash')) {
-                        $new_hash = password_hash($password, PASSWORD_BCRYPT);
-                        if ($new_hash) {
-                            $conn->execute("UPDATE admin_users SET password = " .$conn->qStr($new_hash). " WHERE id = " .intval($rs->fields['id']). " LIMIT 1");
-                            $hash = $new_hash;
-                        }
-                    }
-                }
 
                 if ($valid) {
                     $_SESSION['AUID']      = intval($rs->fields['id']);
@@ -90,13 +69,6 @@ if ( isset($_POST['submit_login']) ) {
             }
         }
 
-        if (!$authenticated && $legacy_admin_name != '' && $username == $legacy_admin_name && $password == $legacy_admin_pass) {
-            $_SESSION['AUID']       = $legacy_admin_name;
-            $_SESSION['AUSERNAME']  = $legacy_admin_name;
-            $_SESSION['AROLE']      = 'superadmin';
-            $_SESSION['APASSWORD']  = $legacy_admin_pass;
-            $authenticated          = true;
-        }
 
         if ($authenticated) {
             VRedirect::go($config['BASE_URL']. '/siteadmin/index.php');

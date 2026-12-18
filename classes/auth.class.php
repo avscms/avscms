@@ -93,23 +93,6 @@ class Auth
             }
         }
 
-        if (!$access && isset($_SESSION['AUID']) && isset($_SESSION['APASSWORD'])) {
-            $legacy_admin_name = isset($config['admin_name']) ? $config['admin_name'] : '';
-            $legacy_admin_pass = isset($config['admin_pass']) ? $config['admin_pass'] : '';
-            if ( $_SESSION['AUID'] == $legacy_admin_name && $_SESSION['APASSWORD'] == $legacy_admin_pass ) {
-                $access = true;
-                $_SESSION['AUSERNAME'] = $legacy_admin_name;
-                if (!isset($_SESSION['AROLE']) || $_SESSION['AROLE'] == '') {
-                    $_SESSION['AROLE'] = 'superadmin';
-                }
-
-                if (defined('_ADMIN') && isset($GLOBALS['smarty']) && is_object($GLOBALS['smarty'])) {
-                    $GLOBALS['smarty']->assign('admin_name', $_SESSION['AUSERNAME']);
-                    $GLOBALS['smarty']->assign('admin_role', $_SESSION['AROLE']);
-                    $GLOBALS['smarty']->assign('is_superadmin', ($_SESSION['AROLE'] == 'superadmin'));
-                }
-            }
-        }
 
         if (!$access) {
             VRedirect::go($config['BASE_URL']. '/siteadmin/login.php');

@@ -58,9 +58,6 @@ if ( isset($_POST['submit_admin']) ) {
         if (function_exists('password_verify')) {
             $valid_password = password_verify($admin_pass, $current_admin['password']);
         }
-        if (!$valid_password && $admin_pass === $current_admin['password']) {
-            $valid_password = true;
-        }
 
         if (!$valid_password) {
             $errors[] = 'Wrong Admin Password!';

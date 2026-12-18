@@ -26,7 +26,7 @@ class AdminLog
 
     private static function getClientIp()
     {
-        $ip = get_client_ip();
+        $ip = function_exists('get_client_ip') ? get_client_ip() : ($_SERVER['REMOTE_ADDR'] ?? '');
         if ($ip === NULL) {
             $ip = '';
         }
