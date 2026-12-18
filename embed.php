@@ -7,18 +7,18 @@ require 'include/function_thumbs.php';
 
 
 $vkey = get_request_arg('embed', 'STRING');
-if ( !$vkey ) {
-	$smarty->assign('video', $video);
+if (!is_string($vkey) || !preg_match('/\A[A-Za-z0-9_-]+\z/', $vkey)) {
+	$smarty->assign('video', null);
 	$smarty->display('embed.tpl');
 	exit;
 }
 
 $video_root = '';
 
-$sql        = "SELECT * FROM video WHERE vkey = '" .$vkey. "' AND active = '1' LIMIT 1";
-$rs         = $conn->execute($sql);
+$sql        = "SELECT * FROM video WHERE vkey = ? AND active = '1' LIMIT 1";
+$rs         = $conn->execute($sql, array($vkey));
 
-if ( $conn->Affected_Rows() != 1 ) {
+if (!$rs || $conn->Affected_Rows() != 1) {
 	$smarty->display('embed.tpl');
 	exit;
 }
@@ -35,8 +35,8 @@ if ($video['embed_code'] == '') {
 	$formats = explode(',', $video['formats']);
 	
 	if ($video['server'] != '') {
-		$sql = "SELECT * FROM video v, servers s WHERE v.VID = ".$vid." AND v.server = s.video_url LIMIT 1";
-		$rs  = $conn->execute($sql); 
+		$sql = "SELECT * FROM video v, servers s WHERE v.VID = ? AND v.server = s.video_url LIMIT 1";
+		$rs  = $conn->execute($sql, array($vid));
 		$video_root = $rs->fields['video_url']; 
 	}
 	if (!$video_root) {
@@ -80,12 +80,12 @@ if ($video['embed_code'] == '') {
 		$device = 'd';
 	}
 
-	$sql = "SELECT channel FROM video WHERE VID = '". $vid ."' LIMIT 1";
-	$rs = $conn->execute($sql);
+	$sql = "SELECT channel FROM video WHERE VID = ? LIMIT 1";
+	$rs = $conn->execute($sql, array($vid));
 	$category = $rs->fields['channel'];
 
-	$sql = "SELECT id FROM adv_pause WHERE categories LIKE '%-".$category."-%' AND device LIKE '%".$device."%' AND status = '1' ORDER BY rand() LIMIT 1";
-	$rs  = $conn->execute($sql);
+	$sql = "SELECT id FROM adv_pause WHERE categories LIKE ? AND device LIKE ? AND status = '1' ORDER BY rand() LIMIT 1";
+	$rs  = $conn->execute($sql, array('%-' . $category . '-%', '%' . $device . '%'));
 
 	if ( $conn->Affected_Rows() != 1 ) {
 		$smarty->assign('aid', false);
@@ -95,8 +95,8 @@ if ($video['embed_code'] == '') {
 		$smarty->assign('aid', $ad['id']);	
 	}
 
-	$sql = "SELECT * FROM adv_vast_vpaid WHERE categories LIKE '%-".$category."-%' AND device LIKE '%".$device."%' AND status = '1' ORDER BY rand() LIMIT 1";
-	$rs  = $conn->execute($sql);
+	$sql = "SELECT * FROM adv_vast_vpaid WHERE categories LIKE ? AND device LIKE ? AND status = '1' ORDER BY rand() LIMIT 1";
+	$rs  = $conn->execute($sql, array('%-' . $category . '-%', '%' . $device . '%'));
 
 	if ( $conn->Affected_Rows() != 1 ) {
 		$smarty->assign('vast_vpaid', false);
@@ -108,8 +108,8 @@ if ($video['embed_code'] == '') {
 	//---- VJS END
 }
 
-$sql        = "UPDATE video SET viewnumber = viewnumber+1, viewtime='" .date('Y-m-d H:i:s'). "' WHERE VID = " .$video['VID']. " LIMIT 1";
-$conn->execute($sql);
+$sql        = "UPDATE video SET viewnumber = viewnumber+1, viewtime = ? WHERE VID = ? LIMIT 1";
+$conn->execute($sql, array(date('Y-m-d H:i:s'), $vid));
 
 $smarty->assign('video', $video);
 $smarty->assign('video_root', $video_root);
