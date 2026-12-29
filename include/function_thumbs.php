@@ -2,7 +2,8 @@
 defined('_VALID') or die('Restricted Access!');
 
 function get_thumb_url($vid) 
-{               
+{
+    if ($remote=VideoMediaResolver::thumbs($vid)) return $remote;
 	global $config;
 	
 	$index = intval( ($vid - 1) / $config['max_thumb_folders'] );

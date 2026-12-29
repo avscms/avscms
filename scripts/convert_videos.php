@@ -11,6 +11,7 @@ $video_path = $_SERVER['argv'][3];
 // Required
 $basedir = dirname(dirname(__FILE__));
 require $basedir. '/include/config.php';
+if (VideoMediaResolver::resolve($vid)) exit(1);
 require $basedir. '/include/function_video.php';
 require $basedir. '/include/function_conversion.php';
 

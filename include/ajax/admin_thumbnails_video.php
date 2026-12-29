@@ -13,6 +13,7 @@ $response = array('status' => 0, 'thumbnails' => array(), 'player' => false, 'th
 
 $filter     = new VFilter();
 $vid        = $filter->get('video_id', 'INTEGER');
+if (VideoMediaResolver::resolve($vid)) { echo json_encode(["status"=>0,"msg"=>"Source manages thumbnails"]); exit; }
 $target     = $filter->get('target', 'STRING');
 $black_bars = $filter->get('black_bars', 'INTEGER');
 $keep_ar = $filter->get('keep_ar', 'INTEGER');

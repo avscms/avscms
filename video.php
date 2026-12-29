@@ -81,7 +81,7 @@ if ($video['embed_code'] == '') {
 		 	if( $vid >= 400000 && $vid < 500000 ) $vurl = $video_root.'/h264/'.((int)$video['VID']-400000)."_".$vf[$key]['label'].".".$vf[$key]['format'];
 			if( $vid >= 900000 && $vid <= 900404 ) $vurl = $video_root.'/h264/'.((int)$video['VID']-900000)."_".$vf[$key]['label'].".".$vf[$key]['format'];
 		 }
-		 $vf[$key]['url']   = encryptPhp($vurl, $mykey, $iv);
+		 $vf[$key]['url']   = encryptPhp(VideoMediaResolver::video($vid, $vf[$key]['label'], $vurl), $mykey, $iv);
 	}
 	$video['files'] = $vf;
 	
@@ -92,6 +92,7 @@ if ($video['embed_code'] == '') {
 	$player = $rs->getrows();
 	$player = $player['0'];
 
+	if (VideoMediaResolver::resolve($vid)) $player['timeline_preview']=0;
 	if ($player['timeline_preview'] == 1) {
 		require_once 'classes/sprite.class.php';
 		try {

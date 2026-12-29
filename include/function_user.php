@@ -345,6 +345,7 @@ function delete_video_ftp( $video_id, $srv )
 
 function deleteVideo( $vid )
 {
+    if (VideoMediaResolver::remove($vid)) return;
     global $config, $conn;
     
     $vid        = intval($vid);

@@ -85,6 +85,7 @@ function check_q() {
 }
 
 function insert_into_q_fp($vid, $video_name, $video_path) {
+    if (VideoMediaResolver::resolve($vid)) return false;
 
 	global $conn; 
 
@@ -108,6 +109,7 @@ function insert_into_q_fp($vid, $video_name, $video_path) {
 }
 
 function insert_into_q_sp($vid, $skip) {
+    if (VideoMediaResolver::resolve($vid)) return false;
 
 	global $conn;
 

@@ -442,13 +442,14 @@ function insert_thumb($options)
 	}	
 
 	$path = $config['BASE_URL'].'/media/videos/'.$tmb_folder.'/'.$vid;
+	$remote=VideoMediaResolver::thumbs($vid); if ($remote) $path=$remote;
 	$path_dir = $config['BASE_DIR'].'/media/videos/'.$tmb_folder.'/'.$vid;
 	
 	$output = array();
 	$output[] = '<div class="row">';	
 	for ($i=1; $i<=$thumbs; $i++) {
 		$tmb = $path_dir.'/'.$i.'.jpg';
-		if (file_exists($tmb) && is_file($tmb)) {
+		if ($remote || (file_exists($tmb) && is_file($tmb))) {
 			$class    = ($thumb == $i) ? 'tmb-active img-responsive' : 'tmb img-responsive';
 			$output[] = '<div class="col-xs-6 col-sm-3  m-b-10">';
 			$output[] = '<img src="'.$path.'/'.$i.'.jpg" id="select_tmb_' .$vid. '_' .$i. '" class="' .$class. '">';
@@ -464,6 +465,7 @@ function insert_thumb_path($options)
 	global $config;
 	
 	$vid   = $options['vid'];
+	if ($remote=VideoMediaResolver::thumbs($vid)) return $remote;
 
 	$index = intval( ($vid - 1) / $config['max_thumb_folders'] );
 	$tmb_folder = 'tmb';
@@ -494,6 +496,7 @@ function insert_thumb_adm($options)
 	global $config;
 	
 	$vid 	= $options['vid'];
+	if ($remote=VideoMediaResolver::thumbs($vid)) return $remote.'/'.intval($options['thumb']).'.jpg';
 	$thumb	= $options['thumb'];
 
 	$index = intval( ($vid - 1) / $config['max_thumb_folders'] );

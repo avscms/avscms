@@ -150,8 +150,8 @@ switch ( $timeframe ) {
 }
 
 if ( $category ) {
-    $sql_add        .= $sql_delim. " channel = " .$category;
-    $sql_add_count  .= $sql_delim. " channel = " .$category;
+    $sql_add        .= $sql_delim. " (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))" ;
+    $sql_add_count  .= $sql_delim. " (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))" ;
     $sql_delim       = ' AND';
     foreach ( $categories as $categ ) {
         if ( $categ['CHID'] == $category ) {

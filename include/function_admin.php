@@ -65,6 +65,7 @@ function getVideoDuration( $vid )
 
 function regenVideoThumbs( $vid )
 {
+    if (VideoMediaResolver::resolve($vid)) return false;
     global $config;
   
     $err        = NULL;
@@ -105,6 +106,7 @@ function regenVideoThumbs( $vid )
 
 function deleteVideo( $vid )
 {
+    if (VideoMediaResolver::remove($vid)) return;
     global $config, $conn;
     
     $vid        = intval($vid);
@@ -359,7 +361,7 @@ function insert_video_thumbs( $options )
     $output = array();
     for ( $i=1; $i<=20; $i++ ) {
         $tmb            = get_thumb_dir($vid). '/' .$i. '.jpg';
-        if ( file_exists($tmb) && is_file($tmb) ) {
+        if ( VideoMediaResolver::thumbs($vid) || (file_exists($tmb) && is_file($tmb)) ) {
             $class      = ( $thumb == $i ) ? 'tmb-active img-responsive' : 'tmb img-responsive';
 			$output[]   = '<div class="col-sm-4 m-b-10">';
             $output[]   = '<img src="' .get_thumb_url($vid). '/' .$i. '.jpg" id="change_tmb_' .$vkey. '_' .$i. '" class="' .$class. '">';
@@ -378,7 +380,7 @@ function insert_vvideo_thumbs( $options )
     $output = array();
     for ( $i=1; $i<=20; $i++ ) {
         $tmb            = get_thumb_dir($vid). '/' .$i. '.jpg';
-        if ( file_exists($tmb) && is_file($tmb) ) {
+        if ( VideoMediaResolver::thumbs($vid) || (file_exists($tmb) && is_file($tmb)) ) {
             $class      = 'img-responsive';
 			$output[]   = '<div class="col-xs-6 col-sm-4 col-md-4 col-lg-3 m-b-10">';
             $output[]   = '<img src="' .get_thumb_url($vid). '/' .$i. '.jpg" id="change_tmb_' .$vkey. '_' .$i. '" class="' .$class. '">';
@@ -394,7 +396,7 @@ function insert_channel_count( $options )
     global $conn, $config;
     
     $active     = ( $config['approve'] == '1' ) ? " AND active = '1'" : NULL;
-    $sql        = "SELECT COUNT(VID) AS total_videos FROM video WHERE channel = '" .intval($options['CHID']). "'" .$active;
+    $sql        = "SELECT COUNT(VID) AS total_videos FROM video WHERE (channel = '" .intval($options['CHID']). "' OR VID IN (SELECT vid FROM video_import_categories WHERE category=".intval($options['CHID'])."))" .$active;
     $rs         = $conn->execute($sql);
     
     return $rs->fields['total_videos'];
@@ -521,7 +523,8 @@ function deleteUser( $uid )
 		}
 	//END OF REMOVE VIDEO TAGS
 	
-	//remove photo from albums
+	foreach (AvsImport\rows('SELECT VID FROM video WHERE UID=? AND import_item_id IS NOT NULL',[(int)$uid]) as $imp) VideoMediaResolver::remove($imp['VID']);
+    //remove photo from albums
 	$sql = "SELECT AID FROM albums WHERE UID = ".$uid;
 	$result = $conn->execute($sql);
 	foreach ($result as $value) {

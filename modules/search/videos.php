@@ -48,8 +48,8 @@ if ( $quality == 'hd' ) {
 }
 
 if ( $category ) {
-    $sql_add        .= " AND channel = " .$category;
-    $sql_add_count  .= " AND channel = " .$category;
+    $sql_add        .= " AND (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))" ;
+    $sql_add_count  .= " AND (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))" ;
 }
 
 if ( $rating ) {

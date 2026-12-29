@@ -48,7 +48,7 @@ if ($video['embed_code'] == '') {
 		 $vf[$key]['format'] = $f[2];
 		 $vf[$key]['file']   = $video['VID']."_".$vf[$key]['label'].".".$vf[$key]['format'];	
 		 $vurl = $video_root.'/h264/'.$video['VID']."_".$vf[$key]['label'].".".$vf[$key]['format'];
-		 $vf[$key]['url']   = encryptPhp($vurl, $mykey, $iv);		 
+		 $vf[$key]['url']   = encryptPhp(VideoMediaResolver::video($vid, $vf[$key]['label'], $vurl), $mykey, $iv);
 	}
 	$video['files'] = $vf;
 
@@ -60,6 +60,7 @@ if ($video['embed_code'] == '') {
 	$player = $rs->getrows();
 	$player = $player['0'];
 
+	if (VideoMediaResolver::resolve($vid)) $player['timeline_preview']=0;
 	if ($player['timeline_preview'] == 1) {
 		require_once 'classes/sprite.class.php';	
 		$sprite = new images_to_sprite(get_thumb_dir($vid),get_thumb_dir($vid).'/sprite',$config['img_max_width'],$config['img_max_height']);

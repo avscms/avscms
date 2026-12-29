@@ -10,6 +10,7 @@ header("Pragma: no-cache");
 require 'debug.php';
 require 'config.paths.php';
 require 'config.db.php';
+require_once __DIR__.'/VideoMediaResolver.php';
 require 'config.local.php';
 require 'config.seo.php';
 require 'config.language.php';

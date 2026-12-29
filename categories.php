@@ -35,7 +35,7 @@ if ($s == "a") {
 	$rs             = $conn->execute($sql);
 	$categories     = $rs->getrows();
 
-	$sql = "SELECT channel FROM video WHERE active = '1'";
+	$sql = "SELECT channel FROM video WHERE active = '1' UNION ALL SELECT x.category FROM video_import_categories x JOIN video v ON v.VID=x.vid WHERE v.active='1' AND v.channel<>x.category";
 	$rs             = $conn->execute($sql);
 	$vid		    = $rs->getrows();
 
