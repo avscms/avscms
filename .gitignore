@@ -9,3 +9,4 @@ media/users/*
 cache/backend/*
 cache/frontend/*
 images/favicons/*
+templates/backend/default/analytics/analytics.tpl
