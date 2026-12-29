@@ -6,13 +6,14 @@ require $config['BASE_DIR']. '/include/compat/json.php';
 require $config['BASE_DIR']. '/include/adodb/adodb.inc.php';
 require $config['BASE_DIR']. '/include/dbconn.php';
 require $config['BASE_DIR']. '/include/function_video.php';
-require $config['BASE_DIR']. '/classes/auth.class.php';
+require_once $config['BASE_DIR']. '/classes/auth.class.php';
 Auth::checkAdmin();
 
 $response = array('status' => 0, 'thumbnails' => array(), 'player' => false, 'thumb' => 1, 'count' => 20);
 
 $filter     = new VFilter();
 $vid        = $filter->get('video_id', 'INTEGER');
+if (VideoMediaResolver::resolve($vid)) { echo json_encode(["status"=>0,"msg"=>"Source manages thumbnails"]); exit; }
 $target     = $filter->get('target', 'STRING');
 $black_bars = $filter->get('black_bars', 'INTEGER');
 $keep_ar = $filter->get('keep_ar', 'INTEGER');

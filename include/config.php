@@ -10,6 +10,7 @@ header("Pragma: no-cache");
 require 'debug.php';
 require 'config.paths.php';
 require 'config.db.php';
+require_once __DIR__.'/VideoMediaResolver.php';
 require 'config.local.php';
 require 'config.seo.php';
 require 'config.language.php';
@@ -69,7 +70,52 @@ if ( isset($_SESSION['error']) ) {
     unset($_SESSION['error']);
 }
 
-$remote_ip = ( isset($_SERVER['REMOTE_ADDR']) && long2ip(ip2long($_SERVER['REMOTE_ADDR'])) ) ? $_SERVER['REMOTE_ADDR'] : NULL;
+$remote_ip = NULL;
+if (function_exists('get_client_ip')) {
+    $remote_ip = get_client_ip();
+} else {
+    $ip_candidates = array();
+
+    if (isset($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+        $ip_candidates[] = $_SERVER['HTTP_CF_CONNECTING_IP'];
+    }
+    if (isset($_SERVER['HTTP_CLIENT_IP'])) {
+        $ip_candidates[] = $_SERVER['HTTP_CLIENT_IP'];
+    }
+    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        foreach (explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']) as $forwarded_ip) {
+            $ip_candidates[] = $forwarded_ip;
+        }
+    }
+    if (isset($_SERVER['REMOTE_ADDR'])) {
+        $ip_candidates[] = $_SERVER['REMOTE_ADDR'];
+    }
+
+    foreach ($ip_candidates as $ip_candidate) {
+        if (!is_string($ip_candidate)) {
+            continue;
+        }
+
+        $ip_candidate = trim($ip_candidate);
+        if ($ip_candidate === '') {
+            continue;
+        }
+
+        $ip_candidate = trim($ip_candidate, '[]');
+        if (!filter_var($ip_candidate, FILTER_VALIDATE_IP)) {
+            continue;
+        }
+
+        $packed_ip = @inet_pton($ip_candidate);
+        if ($packed_ip === false) {
+            $remote_ip = $ip_candidate;
+        } else {
+            $normalized_ip = @inet_ntop($packed_ip);
+            $remote_ip = ($normalized_ip !== false) ? $normalized_ip : $ip_candidate;
+        }
+        break;
+    }
+}
 if ( isset($_SESSION['uid']) ) {
     $sid    = intval($_SESSION['uid']);
     if ( $remote_ip ) {
@@ -172,12 +218,17 @@ if (defined('_ADMIN')) {
 	$sub_menu = '';
 	
 	$plugin_files = scandir($config['BASE_DIR']. '/templates/backend/'.$config['template_admin'].'/leftmenu/plugins/');
-	foreach ($plugin_files as $k => $v) {
-		if ($v == '.' || $v == '..') {
-			unset($plugin_files[$k]);
-		}
+	if ($plugin_files === false) {
+		$plugin_files = array();
 	}
-	$plugin_files = array_values($plugin_files);
+	else {
+		foreach ($plugin_files as $k => $v) {
+			if ($v == '.' || $v == '..') {
+				unset($plugin_files[$k]);
+			}
+		}
+		$plugin_files = array_values($plugin_files);
+	}
 	$smarty->assign('plugin_files', $plugin_files);
 
 	//-Notifications

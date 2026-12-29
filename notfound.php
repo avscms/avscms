@@ -4,6 +4,7 @@ require 'include/config.php';
 require 'include/function_global.php';
 require 'include/function_smarty.php';
 
+http_response_code(404);
 $relative = $config['RELATIVE'];
 
 $error_type = 'default';

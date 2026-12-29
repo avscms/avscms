@@ -11,6 +11,7 @@ $video_path = $_SERVER['argv'][3];
 // Required
 $basedir = dirname(dirname(__FILE__));
 require $basedir. '/include/config.php';
+if (VideoMediaResolver::resolve($vid)) exit(1);
 require $basedir. '/include/function_video.php';
 require $basedir. '/include/function_conversion.php';
 
@@ -26,7 +27,7 @@ echo "Vidoe ID: $vid\n";
 echo "Video Path: $video_path\n\n";
 
 // Error Checks
-if (!preg_match("/^[0-9]{1,5}\.[a-z0-9]{2,4}$/i", $video_name)) {
+if (!preg_match("/^[0-9]{1,6}\.[a-z0-9]{2,4}$/i", $video_name)) {
 	echo "Video Name: $video_name is invalid. Err #1. Exiting ..."; exit();
 } else {
 	$ffp_data = get_ffprobe_data($video_path);

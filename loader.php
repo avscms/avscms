@@ -44,20 +44,10 @@ $loaders  = array(
 	'ads' => 1
 );
 
-$query      = ( isset($_SERVER['QUERY_STRING']) ) ? $_SERVER['QUERY_STRING'] : NULL;
-$request    = str_replace($relative, '', $_SERVER['REQUEST_URI']);
-$request    = str_replace('?' .$query, '', $request);
-$request    = explode('/', trim($request, '/'));
-if (isset($request['0'])) {
-    $page   = $request['0'];
-    if (isset($loaders[$page])) {
-        require $page. '.php';
-    } else {
-		header('HTTP/1.0 404 Not Found');
-  		die();
-	}
-} else {
-	header('HTTP/1.0 404 Not Found');
-    die();
+$path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+$page = explode('/', trim($path, '/'), 2)[0];
+if (!isset($loaders[$page]) || $page === 'loader' || !is_file(__DIR__ . '/' . $page . '.php')) {
+    http_response_code(404);
+    exit('Not Found');
 }
-?>
+require __DIR__ . '/' . $page . '.php';

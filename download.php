@@ -38,6 +38,7 @@ foreach ($formats_arr as $format) {
 }
 	
 if ($condition == 1) {
+    VideoMediaResolver::download($vid,(string)$f[1]);
 	ini_set('memory_limit', '-1');
 	if (!$server) {
 		if (file_exists($file) && is_file($file) && is_readable($file)) {

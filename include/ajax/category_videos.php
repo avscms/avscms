@@ -22,14 +22,14 @@ if ( isset($_POST['category_id']) && isset($_POST['move']) && isset($_POST['page
 	$type           = ($config['show_private_videos'] == '1') ? '' : " AND type = 'public'";
     $approve        = ( $config['approve'] == '1' ) ? " AND active = '1'" : NULL;
     $sql            = "SELECT COUNT(VID) AS total_category_videos FROM video
-                       WHERE channel = " .$category. " AND active = '1'" .$type;
+                       WHERE (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))" . " AND active = '1'" .$type;
     $rsc            = $conn->execute($sql);
     $total          = $rsc->fields['total_category_videos'];
     $pagination     = new Pagination(2, $page);
     $limit          = $pagination->getLimit($total);
     $sql            = "SELECT VID, title, duration, addtime, rate, viewnumber, type, thumb, thumbs
 					   FROM video
-                       WHERE active = '1' AND channel = " .$category . $type. "
+                       WHERE active = '1' AND (channel = " .intval($category). " OR VID IN (SELECT vid FROM video_import_categories WHERE category=" .intval($category). "))"  . $type. "
                        ORDER BY addtime DESC LIMIT " .$limit;
     $rs             = $conn->execute($sql);
     $videos         = $rs->getrows();
@@ -40,7 +40,7 @@ if ( isset($_POST['category_id']) && isset($_POST['move']) && isset($_POST['page
     foreach ( $videos as $video ) {
         $code[]     = '<div class="video_c_box">';
         $code[]     = '<a href="' .$config['BASE_URL']. '/video/' .$video['VID']. '/' .prepare_string($video['title']). '">';
-        $code[]     = '<img src="' .$config['BASE_URL']. '/media/videos/tmb/' .$video['VID']. '/'.$video['thumb'].'.jpg" title="' .htmlspecialchars($video['title'], ENT_QUOTES, 'UTF-8'). '" alt="' .htmlspecialchars($video['title'], ENT_QUOTES, 'UTF-8'). '" width="160" height="120" id="rotate_' .$video['VID']. '_'.$video['thumbs'].'_'.$video['thumb'].'" /><br />';
+        $code[]     = '<img src="' .(VideoMediaResolver::thumbs($video['VID']) ?: $config['BASE_URL']. '/media/videos/tmb/' .$video['VID']). '/'.$video['thumb'].'.jpg" title="' .htmlspecialchars($video['title'], ENT_QUOTES, 'UTF-8'). '" alt="' .htmlspecialchars($video['title'], ENT_QUOTES, 'UTF-8'). '" width="160" height="120" id="rotate_' .$video['VID']. '_'.$video['thumbs'].'_'.$video['thumb'].'" /><br />';
 		if ($video['type'] == 'private') {
 			$code[]		= $private_img;
 		}

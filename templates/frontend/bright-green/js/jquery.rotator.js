@@ -16,6 +16,8 @@ function thumb_path( vid ) {
 $(document).ready(function() {
 	
 	$("body").on('mouseenter', "[id*='playvthumb_']", function(event) {
+        const poster = this.tagName === 'IMG' ? this : this.querySelector('img');
+        if (poster && poster.src && new URL(poster.src).origin !== location.origin) return;
 		var img = $(this).find('img:first');
 		if (!img.hasClass("img-private")) {			
 			var image_id    = $(this).attr("id");
@@ -43,12 +45,16 @@ $(document).ready(function() {
 		}
 	});
 	$("body").on('mouseleave', "[id*='playvthumb_']", function(event) {
+        const poster = this.tagName === 'IMG' ? this : this.querySelector('img');
+        if (poster && poster.src && new URL(poster.src).origin !== location.origin) return;
 		var target = $(this).find('video');
 		var img = $(this).find('img:first');
 		$(target).remove();$(this).find('.vloader').remove(); $(img).show(); 
 	});
 	
     $("body").on('mouseover', "img[id*='rotate_']", function(event) {
+        const poster = this.tagName === 'IMG' ? this : this.querySelector('img');
+        if (poster && poster.src && new URL(poster.src).origin !== location.origin) return;
         var image_id    = $(this).attr("id");
         var id_split    = image_id.split('_');
         var video_id    = id_split[1];
@@ -66,6 +72,8 @@ $(document).ready(function() {
             timers[i] = setTimeout("changeThumb('" + image_id + "','" + thumb_path(video_id) + '/' + video_id + '/' + i + '.jpg' + "')", i*50*10);
         }
     }).on('mouseout', "img[id*='rotate_']", function(event) {
+        const poster = this.tagName === 'IMG' ? this : this.querySelector('img');
+        if (poster && poster.src && new URL(poster.src).origin !== location.origin) return;
         var image_id    = $(this).attr("id");
         var id_split    = image_id.split('_');
         var video_id    = id_split[1];
@@ -84,5 +92,36 @@ $(document).ready(function() {
 			$(this).attr('src', thumb_path(video_id) + '/' + video_id + '/' + def_thumb + '.jpg');
 		else
 			$(this).attr('src', thumb_path(video_id) + '/' + video_id + '/1.jpg');
+    });
+});
+$(document).ready(function() {
+    // Use the resolved poster directory, including the original ID and CDN.
+    const timers = new WeakMap();
+    $('body').on('mouseenter','img[id^="rotate_"],[id^="playvthumb_"]',function(){
+        const preview=this.tagName!=='IMG';
+        const img=preview?this.querySelector('img'):this;
+        if (!img || img.classList.contains('img-private') || timers.has(this)) return;
+        const original=img.src, base=new URL('.',original).href;
+        if(new URL(base).origin===location.origin)return;
+        if (!base.startsWith('https://') || !original.match(/\/[0-9]+\.jpg(\?.*)?$/)) return;
+        const count=Number(this.id.split('_')[2]);
+        const state={img,original};
+        if(preview){
+            const clip=document.createElement('video');
+            clip.muted=true;clip.loop=true;clip.playsInline=true;clip.autoplay=true;
+            clip.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain';
+            for(const ext of ['webm','mp4']){
+                const src=document.createElement('source');src.src=base+'video.'+ext;clip.appendChild(src);
+            }
+            this.appendChild(clip);state.clip=clip;
+        } else if(count>1 && count<=255){
+            let i=0;state.timer=setInterval(()=>{img.src=base+(i++%count+1)+'.jpg';},550);
+        }
+        timers.set(this,state);
+    }).on('mouseleave','img[id^="rotate_"],[id^="playvthumb_"]',function(){
+        const state=timers.get(this);if(!state)return;
+        if(state.timer){clearInterval(state.timer);state.img.src=state.original;}
+        if(state.clip){state.clip.pause();state.clip.remove();}
+        timers.delete(this);
     });
 });

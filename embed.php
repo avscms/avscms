@@ -7,26 +7,24 @@ require 'include/function_thumbs.php';
 
 
 $vkey = get_request_arg('embed', 'STRING');
-if ( !$vkey ) {
-	$smarty->assign('video', $video);
-	$smarty->display('embed.tpl');
-	exit;
+if (!is_string($vkey) || !preg_match('/\A[A-Za-z0-9_-]+\z/', $vkey)) {
+    SiteCanonical::missing();
 }
 
 $video_root = '';
 
-$sql        = "SELECT * FROM video WHERE vkey = '" .$vkey. "' AND active = '1' LIMIT 1";
-$rs         = $conn->execute($sql);
+$sql        = "SELECT * FROM video WHERE vkey = ? AND active = '1' LIMIT 1";
+$rs         = $conn->execute($sql, array($vkey));
 
-if ( $conn->Affected_Rows() != 1 ) {
-	$smarty->display('embed.tpl');
-	exit;
+if (!$rs || $conn->Affected_Rows() != 1) {
+    SiteCanonical::missing();
 }
 
 $video              = $rs->getrows();
 $video              = $video['0'];
 $vid 				= $video['VID'];
 
+SiteCanonical::video($video, $conn);
 if ($video['embed_code'] == '') {
 	$length = 8;
 	$mykey = substr(str_shuffle("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, $length);
@@ -35,8 +33,8 @@ if ($video['embed_code'] == '') {
 	$formats = explode(',', $video['formats']);
 	
 	if ($video['server'] != '') {
-		$sql = "SELECT * FROM video v, servers s WHERE v.VID = ".$vid." AND v.server = s.video_url LIMIT 1";
-		$rs  = $conn->execute($sql); 
+		$sql = "SELECT * FROM video v, servers s WHERE v.VID = ? AND v.server = s.video_url LIMIT 1";
+		$rs  = $conn->execute($sql, array($vid));
 		$video_root = $rs->fields['video_url']; 
 	}
 	if (!$video_root) {
@@ -51,7 +49,7 @@ if ($video['embed_code'] == '') {
 		 $vf[$key]['format'] = $f[2];
 		 $vf[$key]['file']   = $video['VID']."_".$vf[$key]['label'].".".$vf[$key]['format'];	
 		 $vurl = $video_root.'/h264/'.$video['VID']."_".$vf[$key]['label'].".".$vf[$key]['format'];
-		 $vf[$key]['url']   = encryptPhp($vurl, $mykey, $iv);		 
+		 $vf[$key]['url']   = encryptPhp(VideoMediaResolver::video($vid, $vf[$key]['label'], $vurl), $mykey, $iv);
 	}
 	$video['files'] = $vf;
 
@@ -63,6 +61,7 @@ if ($video['embed_code'] == '') {
 	$player = $rs->getrows();
 	$player = $player['0'];
 
+	if (VideoMediaResolver::resolve($vid)) $player['timeline_preview']=0;
 	if ($player['timeline_preview'] == 1) {
 		require_once 'classes/sprite.class.php';	
 		$sprite = new images_to_sprite(get_thumb_dir($vid),get_thumb_dir($vid).'/sprite',$config['img_max_width'],$config['img_max_height']);
@@ -80,12 +79,12 @@ if ($video['embed_code'] == '') {
 		$device = 'd';
 	}
 
-	$sql = "SELECT channel FROM video WHERE VID = '". $vid ."' LIMIT 1";
-	$rs = $conn->execute($sql);
+	$sql = "SELECT channel FROM video WHERE VID = ? LIMIT 1";
+	$rs = $conn->execute($sql, array($vid));
 	$category = $rs->fields['channel'];
 
-	$sql = "SELECT id FROM adv_pause WHERE categories LIKE '%-".$category."-%' AND device LIKE '%".$device."%' AND status = '1' ORDER BY rand() LIMIT 1";
-	$rs  = $conn->execute($sql);
+	$sql = "SELECT id FROM adv_pause WHERE categories LIKE ? AND device LIKE ? AND status = '1' ORDER BY rand() LIMIT 1";
+	$rs  = $conn->execute($sql, array('%-' . $category . '-%', '%' . $device . '%'));
 
 	if ( $conn->Affected_Rows() != 1 ) {
 		$smarty->assign('aid', false);
@@ -95,8 +94,8 @@ if ($video['embed_code'] == '') {
 		$smarty->assign('aid', $ad['id']);	
 	}
 
-	$sql = "SELECT * FROM adv_vast_vpaid WHERE categories LIKE '%-".$category."-%' AND device LIKE '%".$device."%' AND status = '1' ORDER BY rand() LIMIT 1";
-	$rs  = $conn->execute($sql);
+	$sql = "SELECT * FROM adv_vast_vpaid WHERE categories LIKE ? AND device LIKE ? AND status = '1' ORDER BY rand() LIMIT 1";
+	$rs  = $conn->execute($sql, array('%-' . $category . '-%', '%' . $device . '%'));
 
 	if ( $conn->Affected_Rows() != 1 ) {
 		$smarty->assign('vast_vpaid', false);
@@ -108,8 +107,8 @@ if ($video['embed_code'] == '') {
 	//---- VJS END
 }
 
-$sql        = "UPDATE video SET viewnumber = viewnumber+1, viewtime='" .date('Y-m-d H:i:s'). "' WHERE VID = " .$video['VID']. " LIMIT 1";
-$conn->execute($sql);
+$sql        = "UPDATE video SET viewnumber = viewnumber+1, viewtime = ? WHERE VID = ? LIMIT 1";
+$conn->execute($sql, array(date('Y-m-d H:i:s'), $vid));
 
 $smarty->assign('video', $video);
 $smarty->assign('video_root', $video_root);

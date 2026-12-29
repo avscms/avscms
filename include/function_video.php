@@ -25,6 +25,16 @@ function compareColors($colorA, $colorB, $threshold) {
 }
 
 function video_files($vid, $all=false) {
+    if ($import = VideoMediaResolver::resolve($vid)) {
+        $remote = ['dir'=>[], 'url'=>[]];
+        if ($import['status'] === 'published') {
+            $meta = AvsImport\one("SELECT formats FROM video WHERE VID=? AND active='1' AND import_item_id=?", [(int)$vid,$import['id']]);
+            if ($meta) foreach (AvsImport\renditions($meta) as $label=>$height) {
+                $remote['url'][] = VideoMediaResolver::video($vid,$label);
+            }
+        }
+        return $remote;
+    }
 	global $config, $conn;
 	
 	$sql     	 = "SELECT formats, hd_filename, ipod_filename, vdoname, flvdoname, server FROM video WHERE VID = " .$conn->qStr($vid). " LIMIT 1";
@@ -195,6 +205,7 @@ function get_video_duration($video_path, $video_id)
 }
 
 function extract_video_thumbs ($video_path, $video_id, $target = 'all', $black_bars = false, $keep_ar = true, $admin = false) {
+    if (VideoMediaResolver::resolve($video_id)) return false;
 
 	global $config, $conn;
   
@@ -406,6 +417,7 @@ function extract_video_thumbs ($video_path, $video_id, $target = 'all', $black_b
 
 
 function extract_video_vthumbs($video_path, $video_id, $img_thumbs = true) {
+    if (VideoMediaResolver::resolve($video_id)) return false;
 	
 	global $config, $conn;
 

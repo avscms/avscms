@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
+    {site_canonical}
 		<style>
 			{literal}
 				html,

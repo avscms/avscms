@@ -7,6 +7,7 @@ require 'include/function_smarty.php';
 if ($new_permisions['mobile_downloads'] == 1) {
 	ini_set('memory_limit', '-1');	
     $vid = intval($_GET['id']);
+    VideoMediaResolver::download($vid,'mobile');
     $sql = "SELECT VID, server FROM video WHERE VID = ".$vid." LIMIT 1";
     $rs  = $conn->execute($sql);
     $server = $rs->fields['server'];

@@ -6,6 +6,7 @@ header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
 
 require 'include/config.paths.php';
 require 'include/config.db.php';
+require_once __DIR__.'/include/VideoMediaResolver.php';
 require 'include/config.local.php';
 require 'include/security.php';
 require 'include/function_global.php';

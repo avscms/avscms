@@ -108,6 +108,43 @@ CREATE TABLE `adv_vast_vpaid` (
 
 -- --------------------------------------------------------
 
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `admin_activity_log`
+--
+
+CREATE TABLE `admin_activity_log` (
+  `id` int(11) NOT NULL,
+  `admin_id` int(11) NOT NULL,
+  `admin_username` varchar(100) NOT NULL,
+  `action` varchar(255) NOT NULL,
+  `module` varchar(100) NOT NULL,
+  `details` text,
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` datetime DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `admin_users`
+--
+
+CREATE TABLE `admin_users` (
+  `id` int(11) NOT NULL,
+  `username` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `role` enum('superadmin','admin') NOT NULL DEFAULT 'admin',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime DEFAULT NULL,
+  `last_login` datetime DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
 --
 -- Table structure for table `aembedder`
 --
@@ -162,7 +199,8 @@ CREATE TABLE `album_categories` (
   `CID` bigint(20) NOT NULL,
   `name` varchar(255) NOT NULL DEFAULT '',
   `slug` varchar(120) NOT NULL DEFAULT '',
-  `total_albums` bigint(20) NOT NULL DEFAULT '0'
+  `total_albums` bigint(20) NOT NULL DEFAULT '0',
+  `registered_users_only` tinyint(1) NOT NULL DEFAULT '0'
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -173,7 +211,7 @@ CREATE TABLE `album_categories` (
 
 CREATE TABLE `bans` (
   `ban_id` bigint(20) NOT NULL,
-  `ban_ip` varchar(16) NOT NULL DEFAULT '',
+  `ban_ip` varchar(45) NOT NULL DEFAULT '',
   `ban_date` datetime DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
@@ -223,7 +261,7 @@ CREATE TABLE `blog_comments` (
 
 CREATE TABLE `blog_comments_vote_ip` (
   `CID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -247,7 +285,9 @@ CREATE TABLE `channel` (
   `CHID` bigint(20) NOT NULL,
   `name` varchar(120) NOT NULL DEFAULT '',
   `slug` varchar(120) NOT NULL DEFAULT '',
-  `total_videos` bigint(20) NOT NULL DEFAULT '0'
+  `total_videos` bigint(20) NOT NULL DEFAULT '0',
+  `registered_users_only` tinyint(1) NOT NULL DEFAULT '0',
+  `endpoint` varchar(255) NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -424,7 +464,7 @@ CREATE TABLE `friends` (
 
 CREATE TABLE `guests` (
   `guest_id` bigint(20) NOT NULL,
-  `guest_ip` int(9) NOT NULL DEFAULT '0',
+  `guest_ip` varchar(45) NOT NULL DEFAULT '',
   `last_login` datetime DEFAULT NULL,
   `bandwidth` bigint(20) NOT NULL DEFAULT '0'
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
@@ -508,7 +548,7 @@ CREATE TABLE `notice_comments` (
 
 CREATE TABLE `notice_comments_vote_ip` (
   `CID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -582,7 +622,7 @@ CREATE TABLE `photo_comments` (
 
 CREATE TABLE `photo_comments_vote_ip` (
   `CID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -641,7 +681,7 @@ CREATE TABLE `photo_rating_id` (
 
 CREATE TABLE `photo_rating_ip` (
   `PID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -766,7 +806,7 @@ CREATE TABLE `signup` (
   `friends_email` varchar(50) NOT NULL DEFAULT '',
   `photo` varchar(100) NOT NULL DEFAULT '',
   `playlist` enum('Public','Private') NOT NULL DEFAULT 'Public',
-  `user_ip` varchar(16) NOT NULL DEFAULT '',
+  `user_ip` varchar(45) NOT NULL DEFAULT '',
   `pwd` varchar(60) NOT NULL DEFAULT '',
   `interested` varchar(12) NOT NULL DEFAULT '',
   `turnon` text,
@@ -930,7 +970,7 @@ CREATE TABLE `user_rating_id` (
 
 CREATE TABLE `user_rating_ip` (
   `UID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -1021,7 +1061,7 @@ CREATE TABLE `video_comments` (
 
 CREATE TABLE `video_comments_vote_ip` (
   `CID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -1069,7 +1109,7 @@ CREATE TABLE `video_rating_id` (
 
 CREATE TABLE `video_rating_ip` (
   `VID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -1082,6 +1122,21 @@ CREATE TABLE `video_subscribe` (
   `UID` bigint(20) NOT NULL DEFAULT '0',
   `SUID` bigint(20) NOT NULL DEFAULT '0',
   `subscribe_date` date DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wall`
+--
+
+CREATE TABLE `wall` (
+  `wall_id` bigint(20) NOT NULL,
+  `UID` bigint(20) NOT NULL DEFAULT '0',
+  `OID` bigint(20) NOT NULL DEFAULT '0',
+  `message` text,
+  `addtime` bigint(20) NOT NULL DEFAULT '0',
+  `status` enum('1','0') NOT NULL DEFAULT '1'
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -1111,7 +1166,7 @@ CREATE TABLE `wall_comments` (
 
 CREATE TABLE `wall_comments_vote_ip` (
   `CID` bigint(20) NOT NULL DEFAULT '0',
-  `ip` int(9) NOT NULL DEFAULT '0'
+  `ip` varchar(45) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -1128,6 +1183,26 @@ CREATE TABLE `wall_comments_vote_users` (
 --
 -- Indexes for dumped tables
 --
+
+
+--
+-- Indexes for table `admin_activity_log`
+--
+ALTER TABLE `admin_activity_log`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `admin_id` (`admin_id`),
+  ADD KEY `module` (`module`),
+  ADD KEY `created_at` (`created_at`);
+
+--
+-- Indexes for table `admin_users`
+--
+ALTER TABLE `admin_users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`),
+  ADD KEY `email` (`email`),
+  ADD KEY `role` (`role`),
+  ADD KEY `is_active` (`is_active`);
 
 --
 -- Indexes for table `adv`
@@ -1565,6 +1640,15 @@ ALTER TABLE `video_subscribe`
   ADD KEY `USUID` (`UID`,`SUID`);
 
 --
+-- Indexes for table `wall`
+--
+ALTER TABLE `wall`
+  ADD PRIMARY KEY (`wall_id`),
+  ADD KEY `OID` (`OID`),
+  ADD KEY `UID` (`UID`),
+  ADD KEY `status` (`status`);
+
+--
 -- Indexes for table `wall_comments`
 --
 ALTER TABLE `wall_comments`
@@ -1588,6 +1672,19 @@ ALTER TABLE `wall_comments_vote_users`
 --
 -- AUTO_INCREMENT for dumped tables
 --
+
+
+--
+-- AUTO_INCREMENT for table `admin_activity_log`
+--
+ALTER TABLE `admin_activity_log`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `admin_users`
+--
+ALTER TABLE `admin_users`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `adv`
@@ -1776,13 +1873,29 @@ ALTER TABLE `video_flags`
   MODIFY `FID` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `wall`
+--
+ALTER TABLE `wall`
+  MODIFY `wall_id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `wall_comments`
 --
 ALTER TABLE `wall_comments`
   MODIFY `CID` bigint(20) NOT NULL AUTO_INCREMENT;
 COMMIT;
 
- ALTER TABLE `video_rating_ip` CHANGE `ip` `ip` BIGINT(50) NOT NULL DEFAULT '0';
+ALTER TABLE `bans` CHANGE `ban_ip` `ban_ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `blog_comments_vote_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `guests` CHANGE `guest_ip` `guest_ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `notice_comments_vote_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `photo_comments_vote_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `photo_rating_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `signup` CHANGE `user_ip` `user_ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `user_rating_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `video_comments_vote_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `video_rating_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE `wall_comments_vote_ip` CHANGE `ip` `ip` VARCHAR(45) NOT NULL DEFAULT '';
 #fix for encoding table not adding mysql 5.7/8.0 when none is selected
 
 ALTER TABLE `encoding` CHANGE `ios` `ios` ENUM('-profile:v baseline -level 3.0','-profile:v baseline -level 3.1','-profile:v main -level 3.1','-profile:v main -level 4.0','-profile:v high -level 4.0','-profile:v high -level 4.1','-profile:v high -level 4.2','') CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL;

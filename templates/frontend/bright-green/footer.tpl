@@ -62,7 +62,7 @@
 	<script>
 		var suggestion_arr = {$suggestion};
 	</script>
-    <script type="text/javascript" src="{$relative_tpl}/js/jquery.rotator.js"></script>
+    <script type="text/javascript" src="{$relative_tpl}/js/jquery.rotator.js?v=import1"></script>
     <script type="text/javascript" src="{$relative_tpl}/js/jquery.main.js"></script>	
     <script type="text/javascript" src="{$relative_tpl}/js/jquery.easy-autocomplete.min.js"></script>		
 	{if $view && !$video.embed_code}

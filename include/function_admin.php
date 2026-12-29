@@ -3,12 +3,22 @@ defined('_VALID') or die('Restricted Access!');
 
 require 'version.php';
 require_once ($config['BASE_DIR']. '/include/function_thumbs.php');
+require_once ($config['BASE_DIR']. '/classes/auth.class.php');
+require_once ($config['BASE_DIR']. '/classes/adminlog.class.php');
 
 // send hears - we dont cache anything in siteadmin
 header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Cache-Control: post-check=0, pre-check=0', false);
 header('Pragma: no-cache');
+
+if (isset($_SESSION['AUSERNAME']) && $_SESSION['AUSERNAME'] != '' && isset($smarty) && is_object($smarty)) {
+	$smarty->assign('admin_name', $_SESSION['AUSERNAME']);
+}
+if (isset($_SESSION['AROLE']) && isset($smarty) && is_object($smarty)) {
+	$smarty->assign('admin_role', $_SESSION['AROLE']);
+	$smarty->assign('is_superadmin', ($_SESSION['AROLE'] == 'superadmin'));
+}
 
 function channelExists( $chid, $section = '' )
 {
@@ -39,7 +49,7 @@ function getVideoDuration( $vid )
     $flv = $config['FLVDO_DIR']. '/' .$vid. '.flv';
     if ( file_exists($flv) ) {
         exec($config['mplayer']. ' -vo null -ao null -frames 0 -identify "' .$flv. '"', $p);
-        while ( list($k,$v) = each($p) ) {
+        foreach ($p as $v) {
             if ( $length = strstr($v, 'ID_LENGTH=') ) {
                 break;
             }
@@ -55,6 +65,7 @@ function getVideoDuration( $vid )
 
 function regenVideoThumbs( $vid )
 {
+    if (VideoMediaResolver::resolve($vid)) return false;
     global $config;
   
     $err        = NULL;
@@ -95,6 +106,7 @@ function regenVideoThumbs( $vid )
 
 function deleteVideo( $vid )
 {
+    if (VideoMediaResolver::remove($vid)) return;
     global $config, $conn;
     
     $vid        = intval($vid);
@@ -147,6 +159,8 @@ function deleteVideo( $vid )
 			remove_tags($keyword);
 		}
 	}
+
+	AdminLog::write('Deleted video #' .$vid, 'videos', 'Video removed with related files and metadata');
 }
 
 function deleteAlbum( $aid )
@@ -187,7 +201,9 @@ function deleteAlbum( $aid )
 	if ( file_exists($file) ) {
 		@chmod($file, 0777);
 		@unlink($file);
-	}    
+	}
+
+	AdminLog::write('Deleted album #' .$aid, 'albums', 'Album and related photos were deleted');
 }
 
 function albumExists( $aid )
@@ -345,7 +361,7 @@ function insert_video_thumbs( $options )
     $output = array();
     for ( $i=1; $i<=20; $i++ ) {
         $tmb            = get_thumb_dir($vid). '/' .$i. '.jpg';
-        if ( file_exists($tmb) && is_file($tmb) ) {
+        if ( VideoMediaResolver::thumbs($vid) || (file_exists($tmb) && is_file($tmb)) ) {
             $class      = ( $thumb == $i ) ? 'tmb-active img-responsive' : 'tmb img-responsive';
 			$output[]   = '<div class="col-sm-4 m-b-10">';
             $output[]   = '<img src="' .get_thumb_url($vid). '/' .$i. '.jpg" id="change_tmb_' .$vkey. '_' .$i. '" class="' .$class. '">';
@@ -364,7 +380,7 @@ function insert_vvideo_thumbs( $options )
     $output = array();
     for ( $i=1; $i<=20; $i++ ) {
         $tmb            = get_thumb_dir($vid). '/' .$i. '.jpg';
-        if ( file_exists($tmb) && is_file($tmb) ) {
+        if ( VideoMediaResolver::thumbs($vid) || (file_exists($tmb) && is_file($tmb)) ) {
             $class      = 'img-responsive';
 			$output[]   = '<div class="col-xs-6 col-sm-4 col-md-4 col-lg-3 m-b-10">';
             $output[]   = '<img src="' .get_thumb_url($vid). '/' .$i. '.jpg" id="change_tmb_' .$vkey. '_' .$i. '" class="' .$class. '">';
@@ -380,7 +396,7 @@ function insert_channel_count( $options )
     global $conn, $config;
     
     $active     = ( $config['approve'] == '1' ) ? " AND active = '1'" : NULL;
-    $sql        = "SELECT COUNT(VID) AS total_videos FROM video WHERE channel = '" .intval($options['CHID']). "'" .$active;
+    $sql        = "SELECT COUNT(VID) AS total_videos FROM video WHERE (channel = '" .intval($options['CHID']). "' OR VID IN (SELECT vid FROM video_import_categories WHERE category=".intval($options['CHID'])."))" .$active;
     $rs         = $conn->execute($sql);
     
     return $rs->fields['total_videos'];
@@ -422,6 +438,8 @@ function update_config( $config )
         fwrite($fp, $data, $len);
         flock($fp, LOCK_UN);
         fclose($fp);
+
+        AdminLog::write('Updated configuration settings', 'settings', 'Configuration file was updated');
     }
 }
 
@@ -505,7 +523,8 @@ function deleteUser( $uid )
 		}
 	//END OF REMOVE VIDEO TAGS
 	
-	//remove photo from albums
+	foreach (AvsImport\rows('SELECT VID FROM video WHERE UID=? AND import_item_id IS NOT NULL',[(int)$uid]) as $imp) VideoMediaResolver::remove($imp['VID']);
+    //remove photo from albums
 	$sql = "SELECT AID FROM albums WHERE UID = ".$uid;
 	$result = $conn->execute($sql);
 	foreach ($result as $value) {
@@ -540,7 +559,8 @@ function deleteUser( $uid )
 		@chmod($file, 0777);
 		@unlink($file);
 	}	
-	
+
+	AdminLog::write('Deleted user #' .$uid, 'users', 'User account and related content were deleted');
 }
 
 function deleteBlog( $bid )
@@ -557,6 +577,8 @@ function deleteBlog( $bid )
     $conn->execute($sql);
     $sql    = "DELETE FROM blog WHERE BID = " .$bid. " LIMIT 1";
     $conn->execute($sql);
+
+    AdminLog::write('Deleted blog #' .$bid, 'blogs', 'Blog and comments were deleted');
 }
 
 function deleteNotice( $nid )
@@ -575,6 +597,8 @@ function deleteNotice( $nid )
     $conn->execute($sql);
     $sql    = "DELETE FROM notice WHERE NID = " .$nid. " LIMIT 1";
     $conn->execute($sql);
+
+    AdminLog::write('Deleted notice #' .$nid, 'notices', 'Notice and comments were deleted');
 }
 
 function upload_video_ftp( $video_id )
@@ -876,7 +900,9 @@ function deletePhoto( $pid ) {
 	$conn->execute($sql);
 	$sql    = "DELETE FROM spam WHERE type = 'photo' AND parent_id = " .$pid;
 	$conn->execute($sql);
-	
+
+	AdminLog::write('Deleted photo #' .$pid, 'albums', 'Photo was deleted from album #' .$aid);
+
 	return $aid;
 
 }
