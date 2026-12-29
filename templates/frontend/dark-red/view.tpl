@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    {site_canonical}
 <script type="text/javascript">
 var vitem = "{$vitem}";
 </script>

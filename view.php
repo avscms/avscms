@@ -8,7 +8,7 @@ require 'include/function_thumbs.php';
 if (isset($_GET['VID']) && $_GET['VID'] != '') {
 	$vid = intval($_GET['VID']);
 } else {
-	die();
+	SiteCanonical::missing();
 }
 
 $video_root = '';
@@ -20,9 +20,10 @@ if ( $conn->Affected_Rows() == 1 ) {
 	$video = $rs->getrows();
 	$video = $video[0];
 } else {
-	die();
+	SiteCanonical::missing();
 }
 
+SiteCanonical::video($video, $conn);
 if ($video['embed_code'] == '') {
 	$length = 8;
 	$mykey = substr(str_shuffle("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, $length);

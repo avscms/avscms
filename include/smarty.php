@@ -8,6 +8,10 @@ if ( defined('_ADMIN') ) {
 }
 
 $smarty  = new Smarty();
+if (!defined('_ADMIN')) {
+    require_once __DIR__ . '/site_canonical.php';
+    $smarty->registerPlugin('function', 'site_canonical', ['SiteCanonical', 'link']);
+}
 $smarty->compile_check = true;
 $smarty->debugging = false;
 $smarty->caching = 0;

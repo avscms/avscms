@@ -65,17 +65,24 @@ function videos_endpoint_pagination_link($pagination, $base, $index = 3)
 	return implode('', $output);
 }
 
-$slug = get_request_arg('videos', 'STRING');
-if ($slug != '') {
-	$sql            = "SELECT * FROM channel WHERE slug = '".$slug."' LIMIT 1";
-	$rs             = $conn->execute($sql);
-	if ($conn->Affected_Rows()) {
-		$cat_id         = $rs->fields['CHID'];
-		$cat_endpoint 	= @$rs->fields['endpoint'];
-	}
-} else {
-	$cat_id = NULL;
+$listingPath = trim(explode('?', $_SERVER['REQUEST_URI'], 2)[0], '/');
+$segments = explode('/', $listingPath);
+if (count($segments) > 2) {
+    SiteCanonical::missing();
 }
+$slug = rawurldecode($segments[1] ?? '');
+$cat_id = null;
+$cat_endpoint = null;
+if ($slug !== '') {
+    $rs = $conn->execute('SELECT * FROM channel WHERE slug = ? LIMIT 1', [$slug]);
+    if (!$rs || $rs->EOF) {
+        SiteCanonical::missing();
+    }
+    $slug = $rs->fields['slug'];
+    $cat_id = $rs->fields['CHID'];
+    $cat_endpoint = $rs->fields['endpoint'] ?? null;
+}
+SiteCanonical::category($slug);
 
 $type	= ( $config['show_private_videos'] == '0' ) ? 'public' : NULL;
 $type    = ( isset($_GET['type']) && ($_GET['type'] == 'private' or $_GET['type'] == 'public' or $_GET['type'] == 'featured') ) ? $_GET['type'] : $type;

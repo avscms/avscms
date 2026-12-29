@@ -8,9 +8,7 @@ require 'include/function_thumbs.php';
 
 $vkey = get_request_arg('embed', 'STRING');
 if (!is_string($vkey) || !preg_match('/\A[A-Za-z0-9_-]+\z/', $vkey)) {
-	$smarty->assign('video', null);
-	$smarty->display('embed.tpl');
-	exit;
+    SiteCanonical::missing();
 }
 
 $video_root = '';
@@ -19,14 +17,14 @@ $sql        = "SELECT * FROM video WHERE vkey = ? AND active = '1' LIMIT 1";
 $rs         = $conn->execute($sql, array($vkey));
 
 if (!$rs || $conn->Affected_Rows() != 1) {
-	$smarty->display('embed.tpl');
-	exit;
+    SiteCanonical::missing();
 }
 
 $video              = $rs->getrows();
 $video              = $video['0'];
 $vid 				= $video['VID'];
 
+SiteCanonical::video($video, $conn);
 if ($video['embed_code'] == '') {
 	$length = 8;
 	$mykey = substr(str_shuffle("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, $length);

@@ -3,37 +3,37 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-3">
-					<h4>{t c='footer.information'}</h4>
+					<h4>Popular Beastiality Series</h4>
 					<ul class="list-unstyled">
-						<li><a href="{$relative}/static/terms" rel="nofollow">{translate c='footer.terms'}</a></li>
-						<li><a href="{$relative}/static/privacy" rel="nofollow">{translate c='footer.privacy'}</a></li>
-						<li><a href="{$relative}/static/dmca" rel="nofollow">{translate c='footer.dmca'}</a></li>
-						<li><a href="{$relative}/static/_2257" rel="nofollow">{translate c='footer.2257'}</a></li>
+						<li><a href="/search/videos/art-of-zoo">Art of Zoo</a></li>
+						<li><a href="/search/videos/glory-quest">Glory Quest</a></li>
+						<li><a href="/search/videos/k9lady">K9Lady</a></li>
+						<li><a href="/search/videos/veronica-silesto">Veronica Silesto</a></li>
+						<li><a href="/search/videos/petlust">PetLust</a></li>
 					</ul>
 				</div>
 				<div class="col-sm-3">
-					<h4>{t c='footer.work_with_us'}</h4>
+					<h4>Beastiality Video Categories</h4>
 					<ul class="list-unstyled">
-						<li><a href="{$relative}/static/advertise" rel="nofollow">{translate c='footer.advertise'}</a></li>
-						<li><a href="{$relative}/static/webmasters" rel="nofollow">{translate c='footer.webmasters'}</a></li>
-						<li><a href="{$relative}/invite" rel="nofollow">{translate c='global.invite_friends'}</a></li>						
+						<li><a href="/videos/women-and-male-dogs">Women Fucking Dogs</a></li>
+						<li><a href="/videos/men-and-male-dogs">Men and Male Dogs</a></li>
+						<li><a href="/videos/women-and-pigs">Women and Pigs</a></li>						
 					</ul>
 				</div>
 				<div class="col-sm-3">
 					<h4>{t c='footer.support_and_help'}</h4>
 					<ul class="list-unstyled">
 						<li><a href="{$relative}/notices">{translate c='global.notice'}</a></li>					
-						<li><a href="{$relative}/static/faq" rel="nofollow">{translate c='footer.faq'}</a></li>
-						<li><a href="{$relative}/feedback" rel="nofollow">{translate c='global.support_feedback'}</a></li>					
+						<li><a href="{$relative}/static/privacy">{translate c='footer.privacy'}</a></li>
+						<li><a href="{$relative}/static/terms">{translate c='footer.terms'}</a></li>
+						<li><a href="{$relative}/feedback">{translate c='global.support_feedback'}</a></li>					
 					</ul>
 				</div>
 				<div class="col-sm-3">
-					<h4>Follow Us</h4>
+					<h4>Beastiality and Animal Porn Links</h4>
 					<ul class="list-unstyled">
-						<li><a href="https://www.facebook.com/{$facebook_id}/" target="_blank" rel="nofollow"><i class="fab fa-facebook-f"></i>&nbsp;&nbsp;Facebook</a></li>							
-						<li><a href="https://www.instagram.com/{$instagram_id}/" target="_blank" rel="nofollow"><i class="fab fa-instagram"></i>&nbsp;&nbsp;Instagram</a></li>					
-						<li><a href="https://twitter.com/{$twitter_id}/" target="_blank" rel="nofollow"><i class="fab fa-twitter"></i>&nbsp;&nbsp;Twitter</a></li>
-						<li><a href="https://www.reddit.com/user/{$reddit_id}/" target="_blank" rel="nofollow"><i class="fab fa-reddit"></i>&nbsp;&nbsp;Reddit</a></li>							
+						<li><a href="https://beasttracker.net/" target="_blank">Beastiality Torrent Tracker</a></li>
+						<li><a href="https://zoobooru.com/" target="_blank">Beast Porn Images</a></li>
 					</ul>
 				</div>					
 			</div>
@@ -45,12 +45,10 @@
 				<div class="float-left">
 					<span>{t c='footer.copyright'} &#169; 2008-2023</span> <span class="text-highlighted">{$site_name}</span>
 				</div>
-				<div class="float-right">
-					Powered by <a target="_blank" href="http://www.avscms.com">AVSCMS</a>
-				</div>
+				<div class="float-right"></div>
 				<div class="clearfix"></div>
 			</div>
-			<div class="d-block d-sm-none"><span>{t c='footer.copyright'} &#169; 2008-2023</span> <span class="text-highlighted">{$site_name}</span><br />Powered by <a target="_blank" href="http://www.avscms.com">AVSCMS</a></div>
+			<div class="d-block d-sm-none"><span>{t c='footer.copyright'} &#169; 2008-2023</span> <span class="text-highlighted">{$site_name}</span><br /></div>
 		</div>
 	</div>
 	<div id="alerts_bottom"></div>
@@ -85,5 +83,20 @@
 	{/literal}
 	</script>	
 	{include file='../../../templates/backend/default/analytics/analytics.tpl'}	
+
+
+	<script type="text/javascript" src="https://c.stmedia.click/static/cac.min.js?t={$smarty.now}"></script>
+	<script>CamAdClient.init( 'adContainer' );</script>
+
+	<script>
+	(function(btell){
+		var d = document, s = d.createElement('script'), l = d.currentScript || d.scripts[d.scripts.length - 1];
+		s.settings = btell || {};
+		s.src = "\/\/bleakserve.com\/b.XDVds\/dPGolb0cYZW-cd\/XeSm\/9\/uyZ\/U\/l_k\/PtTacj3UOCTiUrwZNij\/EstPNAzXc\/5uN\/TAAI2_NjQI";
+		s.async = true;
+		s.referrerPolicy = 'no-referrer-when-downgrade';
+		l.parentNode.insertBefore(s, l);
+	})({})
+	</script>
 </body>
 </html>

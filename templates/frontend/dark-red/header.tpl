@@ -5,6 +5,7 @@
 {else}
 	<head>
 {/if}
+    {site_canonical}
 	{if $view}
 		{assign var='vtags' value=$video.keyword}
 	
@@ -27,7 +28,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">	
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="{if isset($meta_robots) && $meta_robots}{$meta_robots}{else}index, follow{/if}" />
     <meta name="revisit-after" content="1 days" />
     <meta name="keywords" content="{if isset($self_keywords) && $self_keywords != ''}{$self_keywords|escape:'html'}{else}{$meta_keywords}{/if}" />
     <meta name="description" content="{if isset($self_description) && $self_description != ''}{$self_description|escape:'html'}{else}{$meta_description}{/if}" />
@@ -270,7 +271,7 @@
 						<a data-toggle="modal" href="#login-modal"><i class="fas fa-key"></i><span class="d-none d-lg-inline"> {translate c='global.login'}</span></a>	
 					</div>
 					<div class="top-menu-item">
-						<a href="{$relative}/signup" rel="nofollow"><i class="fas fa-user-plus"></i><span class="d-none d-lg-inline"> {translate c='global.sign_up'}</span></a>
+						<a href="{$relative}/signup"><i class="fas fa-user-plus"></i><span class="d-none d-lg-inline"> {translate c='global.sign_up'}</span></a>
 					</div>					
 				{/if}
 				</div>

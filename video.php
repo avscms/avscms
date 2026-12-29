@@ -12,9 +12,10 @@ if ( $config['video_view'] == 'registered' ) {
     Auth::check_();
 }
 
-$vid = get_request_arg('video');
+$watchPath = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+$vid = preg_match('~^/video/([0-9]+)(?:/|$)~', $watchPath, $match) ? (int)$match[1] : 0;
 if ( !$vid ) {
-    VRedirect::go($config['BASE_URL']. '/notfound/video_missing');
+    SiteCanonical::missing();
 }
 
 
@@ -23,10 +24,11 @@ $sql        = "SELECT v.*, u.username, u.photo, u.gender, u.fname
                FROM video AS v, signup AS u WHERE v.VID = " .$vid. " AND v.UID = u.UID" .$active. " LIMIT 1";
 $rs         = $conn->execute($sql);
 if ( $conn->Affected_Rows() != 1 ) {
-    VRedirect::go($config['BASE_URL']. '/notfound/video_missing');
+    SiteCanonical::missing();
 }
 
 
+SiteCanonical::video($rs->fields, $conn, true);
 $video_width  = $rs->fields['width_sd'];
 $video_height = $rs->fields['height_sd'];
 $video_root   = '';
@@ -287,44 +289,80 @@ function durationToISO8601($seconds)
 }
 
 
-$ld_urlTitle = prepare_string( $video['title'] );
+$ld_rawTitle = (string)$video['title'];
+$ld_title = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($ld_rawTitle), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+if ($ld_title === '') {
+    $ld_title = 'Video ' . $vid;
+}
+
+$ld_descRaw = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)$video['description']), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+$ld_channel = '';
+if (!empty($video['channel'])) {
+    $rs_ld_channel = $conn->execute("SELECT name FROM channel WHERE CHID = " . (int)$video['channel'] . " LIMIT 1");
+    if ($rs_ld_channel && !$rs_ld_channel->EOF) {
+        $ld_channel = trim((string)$rs_ld_channel->fields['name']);
+    }
+}
+$ld_description = $ld_descRaw;
+if ($ld_description === '' || mb_strlen($ld_description) < 25 || $ld_description === $ld_title || stripos($ld_description, 'KYNORA') !== false) {
+    $ld_description = 'Watch ' . $ld_title . ($ld_channel !== '' ? ' – ' . $ld_channel : '') . ' animal porn video in HD on ' . $config['site_name'] . '.';
+}
+
 $ld_duration = durationToISO8601( $video['duration'] );
-$ld_description = $video['description'];
 $ld_uploaddate = $video['addtime'];
 $ld_up = new DateTime( "@$ld_uploaddate" );
 $ld_uploaddate = $ld_up->format(DateTime::ATOM);
-$jsonld = <<<EOT
-{
-  "@context": "https://schema.org",
-  "@type": "VideoObject",
-  "name": "{$video['title']}",
-  "description": "{$ld_description}",
-  "thumbnailUrl": [
-    "{$config['BASE_URL']}/media/videos/tmb/{$vid}/default.jpg"
-  ],
-  "uploadDate": "{$ld_uploaddate}",
-  "duration": "{$ld_duration}",
-  "embedUrl": "{$config['BASE_URL']}/embed/{$video['embed_code']}",
-  "url": "{$config['BASE_URL']}/video/{$vid}/{$ld_urlTitle}",
-  "isFamilyFriendly": false,
-  "publisher": {
-    "@type": "Organization",
-    "name": "{$config['site_name']}",
-    "url": "{$config['BASE_URL']}",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "{$config['BASE_URL']}/images/logo/logo.png"
-    }
-  },
-  "interactionStatistic": {
-    "@type": "InteractionCounter",
-    "interactionType": {
-      "@type": "WatchAction"
-    },
-    "userInteractionCount": {$video['viewnumber']}
-  }
+
+require_once __DIR__ . '/include/smarty/libs/plugins/modifier.clean.php';
+$ld_vid = (int)$vid;
+$ld_slug = smarty_modifier_clean($ld_rawTitle);
+if ($ld_slug === '') {
+    $ld_slug = 'video';
 }
-EOT;
+$preferred_ld_vid = (int)($seo['canonical_video_ids'][$ld_vid] ?? 0);
+if ($preferred_ld_vid > 0 && $preferred_ld_vid !== $ld_vid) {
+    $rs_ld_pref = $conn->execute("SELECT VID, title FROM video WHERE VID = " . $preferred_ld_vid . " AND active = '1' LIMIT 1");
+    if ($rs_ld_pref && !$rs_ld_pref->EOF) {
+        $ld_vid = (int)$rs_ld_pref->fields['VID'];
+        $ld_slug = smarty_modifier_clean((string)$rs_ld_pref->fields['title']);
+        if ($ld_slug === '') {
+            $ld_slug = 'video';
+        }
+    }
+}
+$ld_url = $config['BASE_URL'] . '/video/' . $ld_vid . '/' . rawurlencode($ld_slug);
+
+$jsonld_data = [
+    '@context' => 'https://schema.org',
+    '@type' => 'VideoObject',
+    'name' => $ld_title,
+    'description' => $ld_description,
+    'thumbnailUrl' => [
+        get_thumb_url($vid) . '/' . $video['thumb'] . '.jpg',
+    ],
+    'uploadDate' => $ld_uploaddate,
+    'duration' => $ld_duration,
+    'embedUrl' => $config['BASE_URL'] . '/embed/' . $video['vkey'],
+    'url' => $ld_url,
+    'isFamilyFriendly' => false,
+    'publisher' => [
+        '@type' => 'Organization',
+        'name' => $config['site_name'],
+        'url' => $config['BASE_URL'],
+        'logo' => [
+            '@type' => 'ImageObject',
+            'url' => $config['BASE_URL'] . '/images/logo/logo.png',
+        ],
+    ],
+    'interactionStatistic' => [
+        '@type' => 'InteractionCounter',
+        'interactionType' => [
+            '@type' => 'WatchAction',
+        ],
+        'userInteractionCount' => (int)$video['viewnumber'],
+    ],
+];
+$jsonld = json_encode($jsonld_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
 $smarty->assign('jsonld',$jsonld);
 
 

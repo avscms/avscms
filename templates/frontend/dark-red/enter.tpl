@@ -2,6 +2,7 @@
 
 <html lang="en">
 <head>
+    {site_canonical}
     <title>{if isset($self_title) && $self_title != ''}{$self_title|escape:'html'}{else}{$site_name}{/if}</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">

@@ -37,6 +37,13 @@ $module_template    = 'search_' .$search_type. '.tpl';
 
 require $module;
 
+$search_total = 0;
+if (isset($total) && is_numeric($total)) {
+    $search_total = (int)$total;
+} elseif (isset($total_users) && is_numeric($total_users)) {
+    $search_total = (int)$total_users;
+}
+
 $self_title         = strtoupper($search_type) . " - " . str_replace('{#search_query#}', $search_query, $seo['search_title']);
 
 switch ($search_type) {
@@ -63,6 +70,7 @@ $smarty->assign('search_type', $search_type);
 $smarty->assign('self_title', $self_title);
 $smarty->assign('self_description', $seo['search_desc']);
 $smarty->assign('self_keywords', $seo['search_keywords']);
+$smarty->assign('meta_robots', $search_total > 0 ? 'index, follow' : 'noindex, follow');
 $smarty->loadFilter('output', 'trimwhitespace');
 $smarty->display('header.tpl');
 $smarty->display($module_template);
